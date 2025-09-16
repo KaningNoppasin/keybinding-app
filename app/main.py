@@ -19,16 +19,17 @@ class GUI:
 
         self.baudrates = ["300", "600", "1200", "2400", "4800", "9600", "14400",
                           "19200", "28800", "38400", "57600", "115200", "230400", "460800", "921600"]
-
-        # Create port selection UI
-        self.create_port_selection_ui()
-
         self.key_data = {
             "w": {"speed_top_left": 25, "speed_top_right": 25, "speed_bottom_left": 25, "speed_bottom_right": 25},
             "a": {"speed_top_left": 25, "speed_top_right": 25, "speed_bottom_left": 25, "speed_bottom_right": 25},
             "s": {"speed_top_left": 25, "speed_top_right": 25, "speed_bottom_left": 25, "speed_bottom_right": 25},
             "d": {"speed_top_left": 25, "speed_top_right": 25, "speed_bottom_left": 25, "speed_bottom_right": 25},
         }
+
+        # Create port selection UI
+        self.create_port_selection_ui()
+        self.create_key_speed_ui()
+
         self.root.bind('<KeyPress-w>', lambda e: self.key_handler('w'))
         self.root.bind('<KeyPress-a>', lambda e: self.key_handler('a'))
         self.root.bind('<KeyPress-s>', lambda e: self.key_handler('s'))
@@ -120,6 +121,44 @@ class GUI:
             font=("Arial", 10)
         )
         instructions.pack(pady=10)
+
+    def create_key_speed_ui(self):
+        # Collapsible frame for clarity
+        speed_frame = ttk.LabelFrame(self.root, text="Custom Speeds (WASD)")
+        speed_frame.pack(pady=10, fill="x")
+
+        notebook = ttk.Notebook(speed_frame)      # four tabs
+        notebook.pack(fill="x", padx=5, pady=5)
+
+        self.speed_vars = {}                      # hold IntVars for binding
+
+        # Build one tab per key
+        for key in ("w", "a", "s", "d"):
+            tab = ttk.Frame(notebook)
+            notebook.add(tab, text=key.upper())
+            self.speed_vars[key] = {}
+
+            # One Spinbox per wheel
+            for row, speed in enumerate(
+                ("speed_top_left", "speed_top_right",
+                "speed_bottom_left", "speed_bottom_right")
+            ):
+                ttk.Label(tab, text=speed.replace("_", " ").title() + ":")\
+                .grid(row=row, column=0, sticky="w", padx=4, pady=2)
+
+                var = tk.IntVar(value=self.key_data[key][speed])
+                sb  = ttk.Spinbox(
+                        tab, from_=0, to=100, textvariable=var,
+                        width=5, wrap=True)           # Spinbox widget
+                sb.grid(row=row, column=1, padx=4, pady=2)
+
+                # Write-back whenever the user tweaks the Spinbox
+                var.trace_add(
+                    "write",
+                    lambda *_,
+                        k=key, m=speed, v=var: self.key_data[k].__setitem__(m, int(v.get()))
+                )
+                self.speed_vars[key][speed] = var
 
     def refresh_ports(self):
         """Refresh the list of available ports"""
