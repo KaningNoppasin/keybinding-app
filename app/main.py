@@ -22,7 +22,7 @@ def w_key_handler(event):
         "speed_bottom_left": 25,
         "speed_bottom_right": 25,
         }
-    # ser.write(json.dumps(data).encode())
+    ser.write(json.dumps(data).encode())
 
 def a_key_handler(event):
     print(f"a pressed")
@@ -32,7 +32,7 @@ def a_key_handler(event):
         "speed_bottom_left": 25,
         "speed_bottom_right": 25,
         }
-    # ser.write(json.dumps(data).encode())
+    ser.write(json.dumps(data).encode())
 
 def s_key_handler(event):
     print(f"s pressed")
@@ -42,7 +42,7 @@ def s_key_handler(event):
         "speed_bottom_left": 25,
         "speed_bottom_right": 25,
         }
-    # ser.write(json.dumps(data).encode())
+    ser.write(json.dumps(data).encode())
 
 def d_key_handler(event):
     print(f"d pressed")
@@ -52,11 +52,10 @@ def d_key_handler(event):
         "speed_bottom_left": 25,
         "speed_bottom_right": 25,
         }
-    # ser.write(json.dumps(data).encode())
+    ser.write(json.dumps(data).encode())
 
 
 root = tk.Tk()
-
 
 root.bind('w', w_key_handler)
 root.bind('a', a_key_handler)
