@@ -12,9 +12,13 @@ class GUI:
 
         self.ser = None  # Initialize as None
         self.selected_port = tk.StringVar()
+        self.selected_baudrate = tk.StringVar()
 
         # Get available ports
         self.available_ports = self.get_available_ports()
+
+        self.baudrates = ["300", "600", "1200", "2400", "4800", "9600", "14400",
+                          "19200", "28800", "38400", "57600", "115200", "230400", "460800", "921600"]
 
         # Create port selection UI
         self.create_port_selection_ui()
@@ -59,6 +63,23 @@ class GUI:
         # Set default selection if ports available
         if self.available_ports:
             self.port_combobox.set(self.available_ports[0])
+
+        # Label
+        baudrate_label = tk.Label(port_frame, text="Baudrate:")
+        baudrate_label.pack(side=tk.LEFT, padx=5)
+        # Combobox for baudrate selection
+        self.baudrate_combobox = ttk.Combobox(
+            port_frame,
+            textvariable=self.selected_baudrate,
+            values=self.baudrates,
+            state="readonly",
+            width=20
+        )
+        self.baudrate_combobox.pack(side=tk.LEFT, padx=5)
+
+        # Set default selection if baudrate available
+        if self.baudrates:
+            self.baudrate_combobox.set(self.baudrates[5])
 
         # Connect/Disconnect buttons
         button_frame = tk.Frame(self.root)
@@ -114,18 +135,22 @@ class GUI:
     def connect_serial(self):
         """Connect to the selected serial port"""
         selected_port = self.selected_port.get()
+        selected_baudrate = self.selected_baudrate.get()
 
         if not selected_port:
             print("No port selected")
+            return
+        if not selected_baudrate:
+            print("No baudrate selected")
             return
 
         try:
             self.ser = serial.Serial(
                 port=selected_port,
-                baudrate=9600,
+                baudrate=int(selected_baudrate),
                 timeout=1
             )
-            print(f"Connected to {selected_port}")
+            print(f"Connected to {selected_port} ,baudrate: {selected_baudrate}")
             self.status_label.config(
                 text=f"Status: Connected to {selected_port}", fg="green")
             self.connect_button.config(state=tk.DISABLED)
